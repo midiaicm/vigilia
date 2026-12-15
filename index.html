@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convite · Culto de Vigília 2026</title>
+<meta name="description" content="Monte um convite do Culto de Vigília com o nome de quem você quer convidar e o endereço da sua igreja.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,600;0,700;1,700&family=Playfair+Display:wght@500;700&family=Bodoni+Moda:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --pet: #062D3E; --ard: #24394C; --cin: #E6E3E3; --ouro: #e7c47d; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--cin);
+    font-family: Montserrat, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: radial-gradient(ellipse at 50% 0%, #14506b 0%, var(--pet) 55%, #021923 100%);
+    display: flex; flex-direction: column; align-items: center; padding: 22px 16px 44px;
+  }
+  h1 { font-family: "Playfair Display", Georgia, serif; font-size: 30px; margin: 6px 0 4px; text-align: center; font-weight: 700; }
+  h1 span { color: var(--ouro); }
+  p.sub { margin: 0 0 18px; opacity: .92; text-align: center; font-size: 15px; line-height: 1.45; max-width: 420px; font-weight: 300; }
+  .palco { width: 100%; max-width: 380px; border-radius: 18px; overflow: hidden; box-shadow: 0 16px 44px rgba(0,0,0,.5); background: var(--cin); margin: 6px 0; }
+  canvas { display: block; width: 100%; height: auto; }
+  .controles { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 13px; align-items: center; }
+  .controles > * { width: 100%; }
+  .campo { display: flex; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 600; }
+  .campo small { font-weight: 300; opacity: .85; }
+  .campo input, .campo select, .campo textarea {
+    font: inherit; font-weight: 400; font-size: 16px; padding: 12px; border-radius: 10px; border: 0;
+    color: var(--pet); background: #fff; width: 100%;
+  }
+  .campo textarea { resize: vertical; min-height: 70px; }
+  button.acao, a.acao {
+    display: block; width: 100%; text-align: center; padding: 15px; border-radius: 14px; font-size: 17px; font-weight: 700;
+    border: 0; cursor: pointer; text-decoration: none; background: var(--ouro); color: var(--pet); font-family: inherit;
+  }
+  button.acao:disabled { opacity: .45; cursor: default; }
+  .sec { background: transparent !important; color: var(--cin) !important; border: 2px solid rgba(230,227,227,.55) !important; }
+  .orient { font-size: 13px; opacity: .8; text-align: center; margin: 2px 0 0; font-weight: 300; }
+  .hidden { display: none !important; }
+  #salvarBox { background: #fff; color: var(--pet); border-radius: 14px; padding: 14px; text-align: center; }
+  #salvarBox img { width: 100%; border-radius: 10px; margin-bottom: 8px; }
+  #salvarBox p { margin: 6px 0; font-size: 14px; }
+  #salvarBox button { margin-top: 8px; padding: 10px 26px; font-size: 15px; font-weight: 700; border: 0; border-radius: 10px; background: var(--pet); color: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+  <h1>Culto de <span>Vigília</span></h1>
+  <p class="sub" id="t_sub">Digite o nome de quem você quer convidar e o endereço da sua igreja. O convite fica pronto na hora para enviar.</p>
+
+  <div class="controles">
+    <label class="campo"><span>Nome do convidado</span> <small>(pessoa ou família, ex.: Família Souza)</small>
+      <input id="nome" maxlength="40" autocomplete="off" placeholder="Ex.: Maria Aparecida"></label>
+    <label class="campo"><span>Igreja</span> <small>(opcional)</small>
+      <input id="igreja" maxlength="50" autocomplete="off" placeholder="Ex.: ICM Praia do Canto"></label>
+    <label class="campo"><span>Endereço da igreja</span>
+      <textarea id="endereco" maxlength="120" rows="2" placeholder="Ex.: Rua Aleixo Netto, 1624 – Praia do Canto, Vitória/ES"></textarea></label>
+    <label class="campo"><span>🕚 Horário do culto</span>
+      <select id="hora">
+        <option value="23h00">23h00 (horário de Brasília)</option>
+        <option value="22h45">22h45 (horário de Brasília)</option>
+        <option value="22h30">22h30 (horário de Brasília)</option>
+      </select></label>
+
+    <div class="palco"><canvas id="tela" width="1080" height="1920"></canvas></div>
+
+    <button class="acao" id="baixar" disabled>⬇️ Baixar convite</button>
+    <button class="acao sec hidden" id="compartilhar">📲 Enviar (WhatsApp, Instagram…)</button>
+    <div id="salvarBox" class="hidden"><img id="salvarImg" alt="Convite pronto"><p>👆 Toque e segure a imagem e escolha <b>“Salvar imagem”</b> (ou “Adicionar às Fotos”).</p><p class="hidden" id="t_inapp">Não apareceu a opção? Abra este link no navegador (menu ⋯ → “Abrir no navegador”) e tente de novo.</p><button id="salvarFechar">OK</button></div>
+    <p class="orient">O convite é montado no seu próprio celular. Nome e endereço não são enviados para a internet.</p>
+    <a class="acao sec" href="https://consulta-publica-igrejas.presbiterio.org.br/" target="_blank" rel="noopener">📍 Não sabe o endereço? Encontre uma ICM perto de você</a>
+  </div>
+
+<script>
+const W = 1080, H = 1920;
+const tela = document.getElementById('tela'), ctx = tela.getContext('2d');
+const $ = id => document.getElementById(id);
+const nome = $('nome'), igreja = $('igreja'), endereco = $('endereco'), hora = $('hora'), baixar = $('baixar'), compartilhar = $('compartilhar');
+const fundo = new Image(); fundo.src = 'fundo_vigilia_9x16.png';
+
+const PET = '#062D3E', ARD = '#24394C', CIN = '#E6E3E3', OURO = '#e7c47d';
+const F_MONT = (w, s, it) => `${it ? 'italic ' : ''}${w} ${s}px Montserrat, Arial, sans-serif`;
+const F_PLAY = (w, s) => `${w} ${s}px "Playfair Display", Georgia, serif`;
+const F_BOD = (w, s) => `${w} ${s}px "Bodoni Moda", "Bodoni 72", Georgia, serif`;   // numerais alinhados (Playfair usa antigos)
+
+// quebra de texto com trechos em negrito: runs = [[texto, peso, itálico]]
+function quebrar(runs, size, maxW) {
+  const toks = [];
+  runs.forEach(([t, p, i]) => t.split(/(\s+)/).forEach(x => { if (x) toks.push([x, p, i]); }));
+  const linhas = []; let lin = [], lw = 0;
+  for (const [t, p, i] of toks) {
+    ctx.font = F_MONT(p, size, i); const w = ctx.measureText(t).width;
+    if (/^\s+$/.test(t)) { if (lin.length) { lin.push([' ', p, i, w]); lw += w; } continue; }
+    if (lw + w > maxW && lin.length) {
+      while (lin.length && lin[lin.length - 1][0] === ' ') lw -= lin.pop()[3];
+      linhas.push([lin, lw]); lin = []; lw = 0;
+    }
+    lin.push([t, p, i, w]); lw += w;
+  }
+  while (lin.length && lin[lin.length - 1][0] === ' ') lw -= lin.pop()[3];
+  if (lin.length) linhas.push([lin, lw]);
+  return linhas;
+}
+function quebrarSimples(txt, font, maxW) {
+  ctx.font = font; const out = [];
+  txt.split(/\n+/).forEach(par => {
+    let l = '';
+    par.trim().split(/\s+/).forEach(p => {
+      const t = l ? l + ' ' + p : p;
+      if (ctx.measureText(t).width > maxW && l) { out.push(l); l = p; } else l = t;
+    });
+    if (l) out.push(l);
+  });
+  return out;
+}
+function iconeCal(x, y, s, cor) {
+  ctx.save(); ctx.strokeStyle = cor; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(x, y + s * .12, s, s * .85, s * .12); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x, y + s * .38); ctx.lineTo(x + s, y + s * .38); ctx.moveTo(x + s * .28, y); ctx.lineTo(x + s * .28, y + s * .24); ctx.moveTo(x + s * .72, y); ctx.lineTo(x + s * .72, y + s * .24); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x + s * .62, y + s * .68, s * .17, 0, 7); ctx.stroke(); ctx.restore();
+}
+function iconePin(x, y, s, cor) {
+  ctx.save(); ctx.strokeStyle = cor; ctx.lineWidth = 3; const cx = x + s / 2, r = s * .3;
+  ctx.beginPath(); ctx.arc(cx, y + r + 2, r, Math.PI * .85, Math.PI * .15); ctx.lineTo(cx, y + s * .84); ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, y + r + 2, r * .38, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(cx, y + s * .9, s * .4, s * .09, 0, 0, 7); ctx.stroke(); ctx.restore();
+}
+
+function desenhar() {
+  ctx.clearRect(0, 0, W, H);
+  if (fundo.complete && fundo.naturalWidth) ctx.drawImage(fundo, 0, 0, W, H);
+  const vNome = nome.value.trim(), vIgr = igreja.value.trim(), vEnd = endereco.value.trim();
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
+
+  // ── Convite (faixa cinza, entre o título e o cartão) ──
+  const TOP = 940, BOT = 1190;
+  const runs = vNome
+    ? [['a ', 300, 0], ['Igreja Cristã Maranata', 700, 0], [' tem a honra de convidar você e sua família para iniciar o ano novo de joelhos ', 300, 0], ['aos pés do Senhor.', 700, 1]]
+    : [['Venha você e sua família iniciar conosco o ano novo de joelhos ', 300, 0], ['aos pés do Senhor.', 700, 1]];
+  let s = 1, L;
+  for (; s > .6; s -= .04) {
+    L = {};
+    L.ns = vNome ? Math.round(74 * s) : 0;
+    if (vNome) { ctx.font = F_PLAY(700, L.ns); while (ctx.measureText(vNome + ',').width > 900 && L.ns > 36) { L.ns -= 2; ctx.font = F_PLAY(700, L.ns); } }
+    L.ts = 37 * s; L.lh = L.ts * 1.38; L.lin = quebrar(runs, L.ts, vNome ? 860 : 820);
+    L.total = (vNome ? L.ns * 1.1 + 14 * s : 0) + L.lin.length * L.lh;
+    if (L.total <= BOT - TOP) break;
+  }
+  let y = TOP + (BOT - TOP - L.total) / 2;
+  if (vNome) { ctx.font = F_PLAY(700, L.ns); ctx.fillStyle = PET; ctx.fillText(vNome + ',', W / 2, y + L.ns * .85); y += L.ns * 1.1 + 14 * s; }
+  ctx.textAlign = 'left'; ctx.fillStyle = ARD;
+  L.lin.forEach(([lin, lw], i) => {
+    let x = W / 2 - lw / 2;
+    lin.forEach(([t, p, it, w]) => { ctx.font = F_MONT(p, L.ts, it); ctx.fillStyle = p === 700 ? PET : ARD; ctx.fillText(t, x, y + L.ts * .95 + i * L.lh); x += w; });
+  });
+
+  // ── Cartão petróleo: data/horário + igreja e endereço ──
+  const CT = 1215, CB = 1545, CX = W / 2;
+  const dTxt = '31 de dezembro · ' + hora.value;
+  let k = 1, C;
+  for (; k > .6; k -= .04) {
+    C = {};
+    C.ds = 54 * k; C.as = 29 * k; C.alh = C.as * 1.3;
+    C.igr = vIgr ? quebrarSimples(vIgr.toUpperCase(), F_MONT(700, C.as), 700) : [];
+    C.end = quebrarSimples(vEnd || 'Igreja e endereço do culto', F_MONT(400, C.as), 700);
+    C.total = C.ds * 1.1 + C.as * .9 + 26 * k + (C.igr.length + C.end.length) * C.alh;
+    if (C.total <= CB - CT - 70) break;
+  }
+  let cy = CT + (CB - CT - C.total) / 2;
+  ctx.font = F_BOD(700, C.ds); const dw = ctx.measureText(dTxt).width, ic = C.ds * .85, gp = C.ds * .35;
+  let x = CX - (ic + gp + dw) / 2; ctx.textAlign = 'left';
+  iconeCal(x, cy + C.ds * .08, ic, OURO); ctx.fillStyle = OURO; ctx.font = F_BOD(700, C.ds); ctx.fillText(dTxt, x + ic + gp, cy + C.ds * .85);
+  cy += C.ds * 1.1;
+  ctx.textAlign = 'center'; ctx.font = F_MONT(600, C.as * .62); ctx.fillStyle = '#e9dfc8';
+  ctx.letterSpacing = '4px'; ctx.fillText('HORÁRIO DE BRASÍLIA', CX, cy + C.as * .55); ctx.letterSpacing = '0px';
+  cy += C.as * .9 + 26 * k;
+  const lins = [...C.igr.map(t => [t, 700]), ...C.end.map(t => [t, 400])];
+  const pw = C.as * 1.3, pg = C.as * .7;
+  const tw = Math.max(...lins.map(([t, p]) => { ctx.font = F_MONT(p, C.as); return ctx.measureText(t).width; }));
+  x = CX - (pw + pg + tw) / 2; ctx.textAlign = 'left';
+  iconePin(x, cy + (lins.length * C.alh) / 2 - pw * .55, pw, OURO);
+  ctx.globalAlpha = vEnd ? 1 : .5;
+  lins.forEach(([t, p], i) => { ctx.font = F_MONT(p, C.as); ctx.fillStyle = CIN; ctx.fillText(t, x + pw + pg, cy + C.as * .95 + i * C.alh); });
+  ctx.globalAlpha = 1;
+
+  baixar.disabled = !vEnd;
+  compartilhar.classList.toggle('hidden', !(vEnd && navigator.canShare));
+}
+
+function arquivoNome() {
+  const n = nome.value.trim().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+  return 'convite-culto-de-vigilia-2026' + (n ? '-' + n : '') + '.jpg';
+}
+function arquivoFinal(cb) { tela.toBlob(b => cb(new File([b], arquivoNome(), { type: 'image/jpeg' })), 'image/jpeg', 0.92); }
+let pronto = null, tPronto = null;
+function atualizar() { desenhar(); pronto = null; clearTimeout(tPronto); if (endereco.value.trim()) tPronto = setTimeout(() => arquivoFinal(f => pronto = f), 250); }
+[nome, igreja, endereco].forEach(el => el.addEventListener('input', atualizar)); hora.addEventListener('change', atualizar);
+fundo.onload = atualizar;
+
+// pré-preenchimento por link: ?nome=...&igreja=...&end=...&h=2245
+const Q = new URLSearchParams(location.search);
+if (Q.get('nome')) nome.value = Q.get('nome').slice(0, 40);
+if (Q.get('igreja')) igreja.value = Q.get('igreja').slice(0, 50);
+if (Q.get('end')) endereco.value = Q.get('end').slice(0, 120);
+if (/^(2300|2245|2230)$/.test(Q.get('h') || '')) hora.value = Q.get('h').slice(0, 2) + 'h' + Q.get('h').slice(2);
+
+Promise.all(['300 30px Montserrat', '400 30px Montserrat', '600 30px Montserrat', '700 30px Montserrat', 'italic 700 30px Montserrat', '700 30px "Playfair Display"', '700 30px "Bodoni Moda"'].map(f => document.fonts.load(f))).then(atualizar, atualizar);
+atualizar();
+
+const UA = navigator.userAgent;
+const CELULAR = /Android|iPhone|iPad|iPod/i.test(UA) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+const APP_INTERNO = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\/|TikTok|musical_ly|Snapchat|Twitter/i.test(UA);
+function mostrarParaSalvar() {
+  $('salvarImg').src = tela.toDataURL('image/jpeg', 0.92);
+  $('t_inapp').classList.toggle('hidden', !APP_INTERNO);
+  $('salvarBox').classList.remove('hidden');
+}
+$('salvarFechar').onclick = () => $('salvarBox').classList.add('hidden');
+function baixarArquivo(f) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }
+baixar.onclick = () => {
+  if (!CELULAR) { pronto ? baixarArquivo(pronto) : arquivoFinal(baixarArquivo); return; }
+  if (!APP_INTERNO && pronto && navigator.canShare && navigator.canShare({ files: [pronto] })) {
+    navigator.share({ files: [pronto], title: 'Culto de Vigília' }).catch(e => { if (e.name !== 'AbortError') mostrarParaSalvar(); });
+    return;
+  }
+  mostrarParaSalvar();
+};
+compartilhar.onclick = () => {
+  const go = f => { if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'Culto de Vigília' }).catch(() => {}); else mostrarParaSalvar(); };
+  pronto ? go(pronto) : arquivoFinal(go);
+};
+</script>
+</body>
+</html>
