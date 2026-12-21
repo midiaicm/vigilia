@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invitation · New Year’s Eve Vigil Service 2026</title>
+<meta name="description" content="Create an invitation to the Vigil Service with the name of the person you want to invite and your church’s address.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,600;0,700;1,700&family=Playfair+Display:wght@500;700&family=Bodoni+Moda:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --pet: #062D3E; --ard: #24394C; --cin: #E6E3E3; --ouro: #e7c47d; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--cin);
+    font-family: Montserrat, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: radial-gradient(ellipse at 50% 0%, #14506b 0%, var(--pet) 55%, #021923 100%);
+    display: flex; flex-direction: column; align-items: center; padding: 22px 16px 44px;
+  }
+  h1 { font-family: "Playfair Display", Georgia, serif; font-size: 30px; margin: 6px 0 4px; text-align: center; font-weight: 700; }
+  h1 span { color: var(--ouro); }
+  p.sub { margin: 0 0 18px; opacity: .92; text-align: center; font-size: 15px; line-height: 1.45; max-width: 420px; font-weight: 300; }
+  .palco { width: 100%; max-width: 380px; border-radius: 18px; overflow: hidden; box-shadow: 0 16px 44px rgba(0,0,0,.5); background: var(--cin); margin: 6px 0; }
+  canvas { display: block; width: 100%; height: auto; }
+  .controles { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 13px; align-items: center; }
+  .controles > * { width: 100%; }
+  .campo { display: flex; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 600; }
+  .campo small { font-weight: 300; opacity: .85; }
+  .campo input, .campo select, .campo textarea {
+    font: inherit; font-weight: 400; font-size: 16px; padding: 12px; border-radius: 10px; border: 0;
+    color: var(--pet); background: #fff; width: 100%;
+  }
+  .campo textarea { resize: vertical; min-height: 70px; }
+  button.acao, a.acao {
+    display: block; width: 100%; text-align: center; padding: 15px; border-radius: 14px; font-size: 17px; font-weight: 700;
+    border: 0; cursor: pointer; text-decoration: none; background: var(--ouro); color: var(--pet); font-family: inherit;
+  }
+  button.acao:disabled { opacity: .45; cursor: default; }
+  .sec { background: transparent !important; color: var(--cin) !important; border: 2px solid rgba(230,227,227,.55) !important; }
+  .orient { font-size: 13px; opacity: .8; text-align: center; margin: 2px 0 0; font-weight: 300; }
+  .hidden { display: none !important; }
+  #salvarBox { background: #fff; color: var(--pet); border-radius: 14px; padding: 14px; text-align: center; }
+  #salvarBox img { width: 100%; border-radius: 10px; margin-bottom: 8px; }
+  #salvarBox p { margin: 6px 0; font-size: 14px; }
+  #salvarBox button { margin-top: 8px; padding: 10px 26px; font-size: 15px; font-weight: 700; border: 0; border-radius: 10px; background: var(--pet); color: #fff; cursor: pointer; }
+
+  .idiomas{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:420px;margin:0 0 10px}
+  .idiomas a{font-size:12px;font-weight:600;color:var(--cin);text-decoration:none;border:1px solid rgba(230,227,227,.45);border-radius:999px;padding:5px 11px;opacity:.85}
+  .idiomas a.on{background:var(--ouro);color:var(--pet);border-color:var(--ouro);opacity:1}
+</style>
+</head>
+<body>
+  <div class="idiomas"><a href="../">🇧🇷 Português</a><a href="../pt-pt/">🇵🇹 Português (PT)</a><a href="../en-uk/">🇬🇧 English (UK)</a><a href="../en-us/">🇺🇸 English (US)</a><a href="../en-ca/" class="on">🇨🇦 English (Canada)</a><a href="../es/">🇪🇸 Español</a><a href="../it/">🇮🇹 Italiano</a><a href="../fr/">🇫🇷 Français</a></div>
+  <h1>New Year’s Eve <span>Vigil</span></h1>
+  <p class="sub" id="t_sub">Type the name of the person you want to invite and your church’s address. The invitation is ready instantly to send.</p>
+
+  <div class="controles">
+    <label class="campo"><span>Guest name</span> <small>(person or family, e.g. The Smith Family)</small>
+      <input id="nome" maxlength="40" autocomplete="off" placeholder="e.g. Mary Smith"></label>
+    <label class="campo"><span>Church</span> <small>(optional)</small>
+      <input id="igreja" maxlength="50" autocomplete="off" placeholder="e.g. ICM London"></label>
+    <label class="campo"><span>Church address</span>
+      <textarea id="endereco" maxlength="120" rows="2" placeholder="e.g. 25 Example Street, London"></textarea></label>
+    <label class="campo"><span>🕚 Service time</span>
+      <select id="hora"><option value="2300">11:00 PM (local time)</option><option value="2245">10:45 PM (local time)</option><option value="2230">10:30 PM (local time)</option></select></label>
+
+    <div class="palco"><canvas id="tela" width="1080" height="1920"></canvas></div>
+
+    <button class="acao" id="baixar" disabled>⬇️ Download invitation</button>
+    <button class="acao sec hidden" id="compartilhar">📲 Send (WhatsApp, Instagram…)</button>
+    <div id="salvarBox" class="hidden"><img id="salvarImg" alt=""><p>👆 Tap and hold the image and choose <b>“Save image”</b> (or “Add to Photos”).</p><p class="hidden" id="t_inapp">Don’t see the option? Open this link in your browser (menu ⋯ → “Open in browser”) and try again.</p><button id="salvarFechar">OK</button></div>
+    <p class="orient">The invitation is built on your own phone. Name and address are never sent over the internet.</p>
+    <a class="acao sec" href="https://igrejacristamaranata.org.br/enderecos-no-exterior" target="_blank" rel="noopener">📍 Don’t know the address? Find an ICM near you</a>
+  </div>
+<script>window.CFG={"raiz": "../", "fundo": "fundos/en.png", "runsNome": [["Igreja Cristã Maranata", 700, 0], [" has the honour of inviting you and your family to begin the new year on our knees ", 300, 0], ["at the feet of the Lord.", 700, 1]], "runsAnon": [["Join us with your family to begin the new year on our knees ", 300, 0], ["at the feet of the Lord.", 700, 1]], "hlabel": "LOCAL TIME", "endPh": "Church and address of the service", "arq": "invitation-vigil-service-2026", "shareTitle": "Vigil Service"};CFG.data=v=>"December 31 · "+(parseInt(v.slice(0,2))-12)+":"+v.slice(2)+" PM";</script>
+<script src="../convite.js"></script>
+</body>
+</html>
