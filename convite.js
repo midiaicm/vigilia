@@ -88,7 +88,7 @@ function desenhar() {
     C.ds = 54 * k; C.as = 29 * k; C.alh = C.as * 1.3;
     C.igr = vIgr ? quebrarSimples(vIgr.toUpperCase(), F_MONT(700, C.as), 700) : [];
     C.end = quebrarSimples(vEnd || CFG.endPh, F_MONT(400, C.as), 700);
-    C.total = C.ds * 1.1 + C.as * .9 + 26 * k + (C.igr.length + C.end.length) * C.alh;
+    C.total = C.ds * 1.1 + C.as * 1.05 + C.as * .9 + 26 * k + (C.igr.length + C.end.length) * C.alh;
     if (C.total <= CB - CT - 70) break;
   }
   let cy = CT + (CB - CT - C.total) / 2;
@@ -96,8 +96,11 @@ function desenhar() {
   let x = CX - (ic + gp + dw) / 2; ctx.textAlign = 'left';
   iconeCal(x, cy + C.ds * .08, ic, OURO); ctx.fillStyle = OURO; ctx.font = F_BOD(700, C.ds); ctx.fillText(dTxt, x + ic + gp, cy + C.ds * .85);
   cy += C.ds * 1.1;
-  ctx.textAlign = 'center'; ctx.font = F_MONT(600, C.as * .62); ctx.fillStyle = '#e9dfc8';
-  ctx.letterSpacing = '4px'; ctx.fillText(CFG.hlabel, CX, cy + C.as * .55); ctx.letterSpacing = '0px';
+  const hp = CFG.hlabel.split(' · '), wkd = hp.length > 1 ? hp[0] : '', hlb = hp[hp.length - 1];
+  ctx.textAlign = 'center';
+  if (wkd) { ctx.font = F_MONT(700, C.as * .82); ctx.fillStyle = OURO; ctx.letterSpacing = '7px'; ctx.fillText(wkd, CX + 3, cy + C.as * .7); ctx.letterSpacing = '0px'; cy += C.as * 1.05; }
+  ctx.font = F_MONT(600, C.as * .62); ctx.fillStyle = '#e9dfc8';
+  ctx.letterSpacing = '4px'; ctx.fillText(hlb, CX, cy + C.as * .55); ctx.letterSpacing = '0px';
   cy += C.as * .9 + 26 * k;
   const lins = [...C.igr.map(t => [t, 700]), ...C.end.map(t => [t, 400])];
   const pw = C.as * 1.3, pg = C.as * .7;
