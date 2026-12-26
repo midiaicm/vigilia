@@ -130,7 +130,7 @@ const Q = new URLSearchParams(location.search);
 if (Q.get('nome')) nome.value = Q.get('nome').slice(0, 40);
 if (Q.get('igreja')) igreja.value = Q.get('igreja').slice(0, 50);
 if (Q.get('end')) endereco.value = Q.get('end').slice(0, 120);
-if (/^(2300|2245|2230)$/.test(Q.get('h') || '')) hora.value = Q.get('h');
+if (/^(2300|2245|2230|1730)$/.test(Q.get('h') || '')) hora.value = Q.get('h');
 
 Promise.all(['300 30px Montserrat', '400 30px Montserrat', '600 30px Montserrat', '700 30px Montserrat', 'italic 700 30px Montserrat', '700 30px "Playfair Display"', '700 30px "Bodoni Moda"'].map(f => document.fonts.load(f))).then(atualizar, atualizar);
 atualizar();
